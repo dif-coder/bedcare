@@ -64,6 +64,8 @@ python manage.py test
 
 ## Deploy (PythonAnywhere)
 
+คู่มือละเอียดทีละขั้น: [docs/DEPLOY_PYTHONANYWHERE.md](docs/DEPLOY_PYTHONANYWHERE.md)
+
 1. push โค้ดขึ้น GitHub branch `main`
 2. Bash console: `git clone` → สร้าง virtualenv → `pip install -r requirements.txt`
 3. สร้าง `.env` บนเซิร์ฟเวอร์ (SECRET_KEY ใหม่, `DJANGO_DEBUG=False`, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, รหัสอีเมล)

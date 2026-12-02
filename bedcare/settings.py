@@ -72,14 +72,16 @@ TEMPLATES = [
 WSGI_APPLICATION = 'bedcare.wsgi.application'
 
 # Database — SQLite ไฟล์เดียว เปิด WAL ให้อ่านได้ระหว่างมีคนเขียน
+# บน host ที่เก็บไฟล์บน network storage (เช่น PythonAnywhere) ให้ตั้ง SQLITE_WAL=False ใน .env
+SQLITE_OPTIONS = {'transaction_mode': 'IMMEDIATE', 'timeout': 20}
+if env_bool('SQLITE_WAL', True):
+    SQLITE_OPTIONS['init_command'] = 'PRAGMA journal_mode=WAL;'
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
-        'OPTIONS': {
-            'init_command': 'PRAGMA journal_mode=WAL;',
-            'transaction_mode': 'IMMEDIATE',
-        },
+        'OPTIONS': SQLITE_OPTIONS,
     }
 }
 
