@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}โปรไฟล์ของฉัน{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>โปรไฟล์ของฉัน</h1>
+  {% if user.profile_image %}<img class="profile-img" src="{% url 'accounts:profile_image' %}" alt="รูปโปรไฟล์">{% endif %}
+  <p class="muted">อีเมล: {{ user.email }}</p>
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    {% include 'includes/form.html' %}
+    <button type="submit" class="btn btn-block">บันทึก</button>
+  </form>
+</section>
+<section class="card narrow">
+  <h2>ความปลอดภัย</h2>
+  <p><a href="{% url 'accounts:password_change' %}">เปลี่ยนรหัสผ่าน</a></p>
+  <p><a href="{% url 'accounts:delete' %}" class="text-danger">ลบบัญชี</a></p>
+</section>
+{% endblock %}

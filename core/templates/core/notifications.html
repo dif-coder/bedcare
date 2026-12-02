@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}การแจ้งเตือน{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>การแจ้งเตือน</h1>
+  {% if unread_notifications %}
+    <form method="post" action="{% url 'core:notifications_read_all' %}">{% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-ghost">อ่านทั้งหมดแล้ว</button>
+    </form>
+  {% endif %}
+</div>
+<section class="card">
+  <ul class="plain notif-list">
+    {% for n in items %}
+      <li class="{% if not n.read_at %}unread{% endif %} sev-{{ n.severity }}">
+        <a href="{% url 'core:notification_open' n.id %}">
+          <span>{{ n.message }}</span>
+          <small class="muted">{% if n.patient %}{{ n.patient.full_name }} · {% endif %}{{ n.created_at|timesince }}ที่แล้ว</small>
+        </a>
+      </li>
+    {% empty %}
+      <li class="muted">ยังไม่มีการแจ้งเตือน</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

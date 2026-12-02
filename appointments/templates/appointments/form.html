@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{% if appt %}แก้ไขนัด{% else %}เพิ่มนัด{% endif %}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{% if appt %}แก้ไขนัด{% else %}เพิ่มนัด{% endif %}</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+    <h2 class="h3">นัดอะไร เมื่อไร</h2>
+    {% include 'includes/field.html' with field=form.title %}
+    {% include 'includes/field.html' with field=form.appt_type %}
+    {% include 'includes/field.html' with field=form.start_at %}
+    {% if form.overlaps %}{% include 'includes/field.html' with field=form.confirm_overlap %}{% endif %}
+    {% include 'includes/field.html' with field=form.duration_min %}
+
+    <h2 class="h3">ที่ไหน</h2>
+    {% include 'includes/field.html' with field=form.facility %}
+    <details class="more" {% if form.new_facility.value %}open{% endif %}>
+      <summary>เพิ่มสถานพยาบาลใหม่</summary>
+      {% include 'includes/field.html' with field=form.new_facility %}
+      {% include 'includes/field.html' with field=form.new_facility_department %}
+      {% include 'includes/field.html' with field=form.new_facility_phone %}
+    </details>
+    {% include 'includes/field.html' with field=form.doctor %}
+    <details class="more" {% if form.new_doctor.value %}open{% endif %}>
+      <summary>เพิ่มชื่อแพทย์ใหม่</summary>
+      {% include 'includes/field.html' with field=form.new_doctor %}
+    </details>
+
+    <details class="more">
+      <summary>เตรียมตัว การเดินทาง ผู้พาไป (ไม่บังคับ)</summary>
+      {% include 'includes/field.html' with field=form.reason %}
+      {% include 'includes/field.html' with field=form.fasting_note %}
+      {% include 'includes/field.html' with field=form.bring_items %}
+      {% include 'includes/field.html' with field=form.questions %}
+      {% include 'includes/field.html' with field=form.companion %}
+      {% include 'includes/field.html' with field=form.transport %}
+      {% include 'includes/field.html' with field=form.needs_wheelchair %}
+      {% include 'includes/field.html' with field=form.repeat_every_months %}
+    </details>
+
+    <button type="submit" class="btn btn-block">บันทึกนัด</button>
+  </form>
+</section>
+{% endblock %}

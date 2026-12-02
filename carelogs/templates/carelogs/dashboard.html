@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}วันนี้ · {{ patient.full_name }}{% endblock %}
+{% block content %}
+{% with can_log=patient.access.can_log %}
+
+{% if alerts %}
+  <section class="alerts" aria-label="สิ่งที่ต้องดู">
+    {% for level, text in alerts %}<div class="alert alert-{% if level == 'urgent' %}danger{% else %}warning{% endif %}">{{ text }}</div>{% endfor %}
+  </section>
+{% endif %}
+
+<div class="dash-grid">
+  <section class="card turn-card status-{{ turn.level }}" data-turn-timer
+           {% if turn.due %}data-due="{{ turn.due.isoformat }}"{% endif %} data-interval="{{ turn.interval_min }}">
+    <div class="turn-head">
+      <h2>พลิกตัว</h2>
+      <span class="small">ทุก {{ turn.interval_min }} นาที</span>
+    </div>
+    <p class="turn-countdown" data-countdown>{% if turn.level == 'paused' %}นอกช่วงเวลานับ{% else %}{{ turn.text }}{% endif %}</p>
+    {% if turn.last %}
+      <p class="small">ล่าสุด {{ turn.last.logged_at|time:"H:i" }} น. · {{ turn.last.get_position_display }} · โดย {{ turn.last.logged_by.get_short_name }}</p>
+    {% endif %}
+    <p>ท่าถัดไปที่แนะนำ: <strong>{% if turn.next_position == 'left' %}ตะแคงซ้าย{% elif turn.next_position == 'right' %}ตะแคงขวา{% else %}นอนหงาย{% endif %}</strong></p>
+    {% if can_log %}<a class="btn btn-block btn-xl btn-light" href="{% url 'carelogs:log' patient.id 'turn' %}">พลิกตัวแล้ว</a>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>น้ำวันนี้</h2>
+    <p class="big-number"><span data-fluid-total>{{ fluid_total }}</span> <small>มล.{% if cs.water_goal_ml %} / {{ cs.water_goal_ml }}{% endif %}</small></p>
+    {% if fluid_pct is not None %}<div class="progress"><span data-fluid-bar style="width: {{ fluid_pct }}%"></span></div>{% else %}<p class="small muted">ยังไม่ได้ตั้งเป้าหมาย{% if patient.access.can_manage %} · <a href="{% url 'carelogs:settings' patient.id %}">ตั้งตามคำแนะนำแพทย์</a>{% endif %}</p>{% endif %}
+    {% if can_log %}
+      <div class="quick-row" data-goal="{{ cs.water_goal_ml|default:'' }}">
+        {% for v in fluid_quick %}
+          <button type="button" class="btn btn-quick" data-quicklog="{% url 'carelogs:log' patient.id 'fluid' %}" data-field="volume_ml" data-value="{{ v }}">+{{ v }}</button>
+        {% endfor %}
+        <a class="btn btn-quick btn-ghost" href="{% url 'carelogs:log' patient.id 'fluid' %}">ระบุเอง</a>
+      </div>
+    {% endif %}
+  </section>
+
+  {% if can_log %}
+  <section class="card">
+    <h2>บันทึกด่วน</h2>
+    <div class="quick-grid">
+      <a href="{% url 'carelogs:log' patient.id 'excretion' %}" class="quick-tile">🚽<span>ขับถ่าย</span></a>
+      <a href="{% url 'carelogs:log' patient.id 'meal' %}" class="quick-tile">🍚<span>อาหาร</span></a>
+      <a href="{% url 'carelogs:log' patient.id 'hygiene' %}" class="quick-tile">🧼<span>ความสะอาด</span></a>
+      <a href="{% url 'carelogs:log' patient.id 'note' %}" class="quick-tile">📝<span>อาการ / หมายเหตุ</span></a>
+    </div>
+    <details class="more">
+      <summary>บันทึกความสะอาดแบบกดครั้งเดียว</summary>
+      <div class="quick-row wrap">
+        {% for value, label in hygiene_choices %}
+          <button type="button" class="btn btn-sm btn-ghost" data-quicklog="{% url 'carelogs:log' patient.id 'hygiene' %}" data-field="activity" data-value="{{ value }}">{{ label }}</button>
+        {% endfor %}
+      </div>
+    </details>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2>นัดถัดไป</h2>
+    {% if next_appt %}
+      <a class="appt-mini" href="{% url 'appointments:detail' patient.id next_appt.id %}">
+        <span class="date-box"><strong>{{ next_appt.start_at|date:"j" }}</strong>{{ next_appt.start_at|date:"M" }}</span>
+        <span><strong>{{ next_appt.title }}</strong><br><small>{{ next_appt.start_at|date:"l H:i" }} น. · {{ next_appt.facility.name }}</small>
+          {% if next_appt.fasting_note %}<br><small class="text-warning">⚠ {{ next_appt.fasting_note }}</small>{% endif %}</span>
+      </a>
+    {% else %}
+      <p class="muted">ไม่มีนัดที่กำลังจะถึง</p>
+    {% endif %}
+    {% if can_log %}<a href="{% url 'appointments:create' patient.id %}" class="small">+ เพิ่มนัด</a>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>เช็กลิสต์วันนี้</h2>
+    {% if checklist_total %}
+      <p class="big-number">{{ checklist_done }}<small> / {{ checklist_total }} งาน</small></p>
+    {% else %}<p class="muted">ยังไม่มีงานประจำ</p>{% endif %}
+    <a href="{% url 'carelogs:checklist' patient.id %}" class="small">เปิดเช็กลิสต์ →</a>
+  </section>
+
+  {% if pinned %}
+  <section class="card">
+    <h2>คำแนะนำจากแพทย์</h2>
+    {% for r in pinned %}<div class="pin priority-{{ r.priority }}"><strong>{{ r.title }}</strong><p class="small">{{ r.body|truncatechars:140 }}</p></div>{% endfor %}
+  </section>
+  {% endif %}
+</div>
+
+<section class="card">
+  <div class="page-head"><h2>ล่าสุดวันนี้</h2><a href="{% url 'carelogs:timeline' patient.id %}" class="small">ดูทั้งหมด →</a></div>
+  {% include 'carelogs/_timeline_list.html' with items=recent compact=True %}
+</section>
+{% endwith %}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/turn-timer.js' %}" defer></script>
+<script src="{% static 'js/quicklog.js' %}" defer></script>
+{% endblock %}

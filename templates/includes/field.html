@@ -1,0 +1,15 @@
+{% with w=field.field.widget.input_type multi=field.field.widget.allow_multiple_selected %}
+<div class="field{% if field.errors %} has-error{% endif %}{% if w == 'checkbox' and not multi %} field-check{% endif %}">
+  {% if w == 'checkbox' and not multi %}
+    <label>{{ field }} <span>{{ field.label }}{% if field.field.required %} *{% endif %}</span></label>
+  {% elif w == 'radio' or w == 'checkbox' %}
+    <span class="label">{{ field.label }}{% if field.field.required %} *{% endif %}</span>
+    <div class="choice-pills">{% for r in field %}{% if r.data.value|stringformat:"s" %}<label>{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endif %}{% endfor %}</div>
+  {% else %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<small class="help">{{ field.help_text }}</small>{% endif %}
+  {% for e in field.errors %}<small class="error">{{ e }}</small>{% endfor %}
+</div>
+{% endwith %}

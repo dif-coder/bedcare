@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}ขอลิงก์ยืนยันใหม่{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>ขอลิงก์ยืนยันอีเมลใหม่</h1>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include 'includes/form.html' %}
+    <button type="submit" class="btn btn-block">ส่งลิงก์</button>
+  </form>
+</section>
+{% endblock %}

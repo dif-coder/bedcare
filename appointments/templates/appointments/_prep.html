@@ -1,0 +1,8 @@
+<li>
+  <form method="post" action="{% url 'appointments:prep_toggle' patient.id appt.id i.id %}" data-checklist-toggle>
+    {% csrf_token %}
+    <button type="submit" class="check-btn {% if i.is_checked %}done{% endif %}" {% if not patient.access.can_log %}disabled{% endif %}>
+      <span class="box" aria-hidden="true"></span><span class="title">{{ i.text }}</span><small class="who" data-who></small>
+    </button>
+  </form>
+</li>

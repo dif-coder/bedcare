@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}{{ patient.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>โปรไฟล์ผู้ป่วย</h1>
+  <a href="{% url 'patients:emergency' patient.id %}" class="btn btn-danger">การ์ดฉุกเฉิน</a>
+</div>
+
+{% if patient.access.can_manage %}
+  <div class="actions-row">
+    <a href="{% url 'patients:edit' patient.id %}" class="btn btn-ghost">แก้ไขข้อมูล</a>
+    <a href="{% url 'carelogs:settings' patient.id %}" class="btn btn-ghost">ตั้งค่าการเตือน</a>
+    <a href="{% url 'patients:caregivers' patient.id %}" class="btn btn-ghost">ผู้ดูแลร่วม</a>
+  </div>
+{% endif %}
+
+<div class="grid">
+  <section class="card">
+    <h2>ข้อมูลทั่วไป</h2>
+    <dl class="kv">
+      <dt>ชื่อ</dt><dd>{{ patient.full_name }}</dd>
+      <dt>อายุ</dt><dd>{{ patient.age }} ปี ({{ patient.birth_date|date:"j M Y" }})</dd>
+      <dt>เพศ</dt><dd>{{ patient.get_gender_display }}</dd>
+      <dt>น้ำหนัก / ส่วนสูง</dt><dd>{{ patient.weight_kg|default:"–" }} กก. / {{ patient.height_cm|default:"–" }} ซม.{% if patient.bmi %} · BMI {{ patient.bmi }}{% endif %}</dd>
+      <dt>สาเหตุติดเตียง</dt><dd>{{ patient.bedridden_cause|default:"–" }}</dd>
+      <dt>การพึ่งพา</dt><dd>{{ patient.get_dependency_level_display|default:"–" }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>สุขภาพ</h2>
+    <dl class="kv">
+      <dt>กรุ๊ปเลือด</dt><dd>{{ patient.get_blood_type_display }}</dd>
+      <dt>โรคประจำตัว</dt><dd>{% for c in patient.conditions.all %}<span class="chip">{{ c.name }}</span>{% empty %}–{% endfor %}</dd>
+      <dt>แพ้</dt><dd>
+        {% if patient.allergy_status == 'has' %}
+          {% for a in patient.allergies.all %}<span class="chip chip-danger">{{ a.allergen }}{% if a.reaction %} ({{ a.reaction }}){% endif %}</span>{% endfor %}
+        {% else %}{{ patient.get_allergy_status_display }}{% endif %}</dd>
+      <dt>อาหาร</dt><dd>{{ patient.get_diet_type_display|default:"–" }}{% if patient.diet_restrictions %} · {{ patient.diet_restrictions }}{% endif %}</dd>
+      <dt>อุปกรณ์</dt><dd>{% for e in patient.equipment.all %}<span class="chip">{{ e }}</span>{% empty %}–{% endfor %}</dd>
+    </dl>
+    {% if patient.care_precautions %}<div class="alert alert-warning"><strong>ข้อควรระวัง:</strong> {{ patient.care_precautions|linebreaksbr }}</div>{% endif %}
+    {% if patient.preferences %}<p><strong>ความชอบ:</strong> {{ patient.preferences|linebreaksbr }}</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>โรงพยาบาล</h2>
+    <dl class="kv">
+      <dt>โรงพยาบาลหลัก</dt><dd>{{ patient.hospital_name|default:"–" }}</dd>
+      <dt>สิทธิ์การรักษา</dt><dd>{{ patient.get_insurance_scheme_display|default:"–" }}</dd>
+      <dt>HN</dt><dd>{{ patient.hn|default:"–" }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>ผู้ติดต่อฉุกเฉิน</h2>
+    {% for c in contacts %}
+      <a class="call-row" href="tel:{{ c.phone }}"><span>{{ c.call_order }}. {{ c.name }} <small class="muted">({{ c.relationship }})</small></span><strong>{{ c.phone }}</strong></a>
+    {% empty %}<p class="muted">ยังไม่ได้เพิ่ม</p>{% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>ผู้ดูแล</h2>
+    <ul class="plain">
+      {% for link in caregivers %}<li>{{ link.user.full_name }} <span class="chip">{{ link.get_role_display }}</span></li>{% endfor %}
+    </ul>
+  </section>
+</div>
+
+{% if patient.access.can_manage %}
+  <form method="post" action="{% url 'patients:archive' patient.id %}" class="danger-zone" data-confirm="เก็บถาวรผู้ป่วยคนนี้? ข้อมูลยังอยู่ แต่จะไม่แสดงในรายการ">
+    {% csrf_token %}<button type="submit" class="linklike text-danger">เก็บถาวรผู้ป่วย</button>
+  </form>
+{% endif %}
+{% endblock %}

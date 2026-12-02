@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}บุคลากรทางการแพทย์{% endblock %}
+{% block content %}
+<section class="card narrow center">
+  <h1>บัญชีบุคลากรทางการแพทย์</h1>
+  {% with p=user.professional_profile %}
+    {% if p and p.verify_status == 'approved' %}
+      <p><span class="chip chip-success">ยืนยันแล้ว</span></p>
+      <p>แดชบอร์ดแพทย์จะเปิดใช้ในขั้นถัดไปของโครงงาน</p>
+    {% else %}
+      <p>บัญชีของคุณ <strong>รอ Admin ตรวจสอบเลขใบอนุญาต</strong> ระบบจะแจ้งผลทางอีเมล</p>
+    {% endif %}
+  {% endwith %}
+</section>
+{% endblock %}

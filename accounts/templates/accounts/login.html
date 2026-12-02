@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}เข้าสู่ระบบ{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>เข้าสู่ระบบ</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include 'includes/form.html' %}
+    {% if unverified %}
+      <p class="small"><a href="{% url 'accounts:resend' %}">ขอลิงก์ยืนยันอีเมลใหม่</a></p>
+    {% endif %}
+    <button type="submit" class="btn btn-block">เข้าสู่ระบบ</button>
+  </form>
+  <p class="center small"><a href="{% url 'accounts:password_reset' %}">ลืมรหัสผ่าน?</a></p>
+  <p class="center small">ยังไม่มีบัญชี? <a href="{% url 'accounts:register' %}">สมัครสมาชิก</a></p>
+</section>
+{% endblock %}

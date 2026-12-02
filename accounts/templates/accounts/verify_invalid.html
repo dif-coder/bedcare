@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}ลิงก์ใช้ไม่ได้{% endblock %}
+{% block content %}
+<section class="card narrow center">
+  <h1>{% if reason == 'expired' %}ลิงก์หมดอายุแล้ว{% else %}ลิงก์ไม่ถูกต้องหรือถูกใช้ไปแล้ว{% endif %}</h1>
+  <p>กดปุ่มด้านล่างเพื่อขอลิงก์ยืนยันใหม่</p>
+  <a class="btn" href="{% url 'accounts:resend' %}">ขอลิงก์ยืนยันใหม่</a>
+  <p class="small"><a href="{% url 'accounts:login' %}">ไปหน้าเข้าสู่ระบบ</a></p>
+</section>
+{% endblock %}

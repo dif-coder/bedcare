@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}ตรวจสอบอีเมล{% endblock %}
+{% block content %}
+<section class="card narrow center">
+  <div class="big-icon">✉️</div>
+  <h1>ตรวจสอบอีเมลของคุณ</h1>
+  <p>เราส่งลิงก์ยืนยันไปที่ <strong>{{ email|default:'อีเมลที่สมัคร' }}</strong><br>ลิงก์มีอายุ 24 ชั่วโมง</p>
+  <p class="small muted">ไม่เห็นอีเมล? ดูในโฟลเดอร์สแปม หรือ <a href="{% url 'accounts:resend' %}">ขอลิงก์ใหม่</a></p>
+</section>
+{% endblock %}

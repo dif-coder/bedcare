@@ -1,0 +1,19 @@
+<ol class="timeline">
+  {% for item in items %}
+    <li class="tl-{{ item.kind }}">
+      <time>{{ item.at|time:"H:i" }}</time>
+      <div>
+        <span class="tl-label">{{ item.label }}</span> {{ item.text }}
+        {% if item.obj.note %}<br><small class="muted">{{ item.obj.note }}</small>{% endif %}
+        <br><small class="muted">โดย {{ item.obj.logged_by.get_short_name }}</small>
+      </div>
+      {% if not compact and patient.access.can_log %}
+        <form method="post" action="{% url 'carelogs:log_delete' patient.id item.kind item.obj.id %}" data-confirm="ลบบันทึกนี้?">
+          {% csrf_token %}<button type="submit" class="icon-btn" aria-label="ลบ">✕</button>
+        </form>
+      {% endif %}
+    </li>
+  {% empty %}
+    <li class="empty muted">ยังไม่มีบันทึก</li>
+  {% endfor %}
+</ol>

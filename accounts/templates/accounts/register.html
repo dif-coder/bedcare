@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}สมัครสมาชิก{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>สมัครสมาชิกผู้ดูแล</h1>
+  <p class="muted">บัญชีจะใช้งานได้หลังกดยืนยันลิงก์ในอีเมล</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include 'includes/form.html' %}
+    <p class="small muted">ข้อมูลสุขภาพจะเห็นได้เฉพาะผู้ดูแลและแพทย์ที่คุณอนุญาตเท่านั้น</p>
+    <button type="submit" class="btn btn-block">สมัครสมาชิก</button>
+  </form>
+  <p class="center small">มีบัญชีแล้ว? <a href="{% url 'accounts:login' %}">เข้าสู่ระบบ</a></p>
+</section>
+{% endblock %}

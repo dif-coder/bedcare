@@ -1,0 +1,8 @@
+<a class="card appt-mini type-{{ a.appt_type }}" href="{% url 'appointments:detail' patient.id a.id %}">
+  <span class="date-box"><strong>{{ a.start_at|date:"j" }}</strong>{{ a.start_at|date:"M y" }}</span>
+  <span class="grow">
+    <strong>{{ a.title }}</strong> <span class="chip">{{ a.get_appt_type_display }}</span><br>
+    <small>{{ a.start_at|date:"l H:i" }} น. · {{ a.facility }}</small>
+  </span>
+  <span class="status status-{{ a.status }}">{{ a.get_status_display }}</span>
+</a>

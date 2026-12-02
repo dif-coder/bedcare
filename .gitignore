@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Django — ห้าม commit ฐานข้อมูล ไฟล์อัปโหลด และค่าลับ
+db.sqlite3
+db.sqlite3-*
+*.db
+media/
+staticfiles/
+.env
+
+# ไฟล์เก่าที่ย้ายออกตอนจัดโครงสร้าง
+_old/
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

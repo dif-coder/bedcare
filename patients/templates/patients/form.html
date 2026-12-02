@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% if is_create %}เพิ่มผู้ป่วย{% else %}แก้ไขข้อมูลผู้ป่วย{% endif %}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{% if is_create %}เพิ่มผู้ป่วย{% else %}แก้ไขข้อมูล {{ patient.full_name }}{% endif %}</h1>
+
+  <ol class="stepper" data-stepper>
+    {% for n, label in steps %}<li data-step-label="{{ n }}"><span>{{ n }}</span>{{ label }}</li>{% endfor %}
+  </ol>
+
+  {% if form.errors or allergies.total_error_count or contacts.total_error_count %}
+    <div class="alert alert-danger">กรุณาแก้ช่องที่มีข้อความสีแดง</div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" novalidate data-step-form>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <fieldset data-step="1">
+      <legend>ข้อมูลทั่วไป <small class="muted">(กรอกแค่ขั้นนี้ก็บันทึกได้)</small></legend>
+      {% for field in form.step1 %}{% include 'includes/field.html' %}{% endfor %}
+    </fieldset>
+
+    <fieldset data-step="2">
+      <legend>ข้อมูลสุขภาพ</legend>
+      {% for field in form.step2 %}{% include 'includes/field.html' %}{% endfor %}
+      <h3>ประวัติแพ้ <small class="muted">(กรอกเมื่อเลือก "มีประวัติแพ้")</small></h3>
+      {{ allergies.management_form }}
+      {% for f in allergies %}
+        <div class="row-form">
+          {{ f.id }}
+          {% for field in f.visible_fields %}{% include 'includes/field.html' %}{% endfor %}
+        </div>
+      {% endfor %}
+    </fieldset>
+
+    <fieldset data-step="3">
+      <legend>โรงพยาบาลและผู้ติดต่อฉุกเฉิน</legend>
+      {% for field in form.step3 %}{% include 'includes/field.html' %}{% endfor %}
+      <h3>ผู้ติดต่อฉุกเฉิน</h3>
+      {{ contacts.management_form }}
+      {% for f in contacts %}
+        <div class="row-form">
+          {{ f.id }}
+          {% for field in f.visible_fields %}{% include 'includes/field.html' %}{% endfor %}
+        </div>
+      {% endfor %}
+    </fieldset>
+
+    <fieldset data-step="4">
+      <legend>ตรวจสรุปข้อมูล</legend>
+      <dl class="summary" data-summary></dl>
+      <p class="small muted">ตรวจแล้วกด "บันทึก" ได้เลย แก้ไขภายหลังได้เสมอ</p>
+    </fieldset>
+
+    <div class="step-actions">
+      <button type="button" class="btn btn-ghost" data-prev>ย้อนกลับ</button>
+      <button type="button" class="btn" data-next>ถัดไป</button>
+      <button type="submit" class="btn" data-submit>บันทึก</button>
+      {% if is_create %}<button type="submit" class="btn btn-ghost" data-save-early>บันทึกไว้ก่อน แล้วค่อยกรอกที่เหลือ</button>{% endif %}
+    </div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/step-form.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ appt.title }}{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="page-head">
+    <h1>{{ appt.title }}</h1>
+    <span class="status status-{{ appt.status }}">{{ appt.get_status_display }}</span>
+  </div>
+  <p class="big">{{ appt.start_at|date:"l j F Y" }} เวลา {{ appt.start_at|time:"H:i" }} น.{% if appt.duration_min %} ({{ appt.duration_min }} นาที){% endif %}</p>
+  <dl class="kv">
+    <dt>ประเภท</dt><dd>{{ appt.get_appt_type_display }}</dd>
+    <dt>สถานที่</dt><dd>{{ appt.facility }}
+      {% if appt.facility.phone %}<br><a href="tel:{{ appt.facility.phone }}" class="btn btn-sm btn-ghost">โทรโรงพยาบาล</a>{% endif %}
+      {% if appt.facility.map_url %}<a href="{{ appt.facility.map_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-ghost">แผนที่</a>{% endif %}</dd>
+    {% if appt.doctor %}<dt>แพทย์</dt><dd>{{ appt.doctor }}{% if appt.doctor.specialty %} ({{ appt.doctor.specialty }}){% endif %}</dd>{% endif %}
+    {% if appt.reason %}<dt>เหตุผลที่นัด</dt><dd>{{ appt.reason }}</dd>{% endif %}
+    {% if appt.companion %}<dt>ผู้พาไป</dt><dd>{{ appt.companion.full_name }}</dd>{% endif %}
+    {% if appt.transport %}<dt>การเดินทาง</dt><dd>{{ appt.get_transport_display }}{% if appt.needs_wheelchair %} · ต้องใช้รถเข็น/เปล{% endif %}</dd>{% endif %}
+    {% if appt.repeat_every_months %}<dt>นัดซ้ำ</dt><dd>ทุก {{ appt.repeat_every_months }} เดือน</dd>{% endif %}
+    {% if appt.status_reason %}<dt>เหตุผล</dt><dd>{{ appt.status_reason }}</dd>{% endif %}
+    {% if appt.rescheduled_to %}<dt>นัดใหม่</dt><dd><a href="{% url 'appointments:detail' patient.id appt.rescheduled_to.id %}">{{ appt.rescheduled_to.start_at|date:"j M Y H:i" }}</a></dd>{% endif %}
+  </dl>
+  {% if appt.fasting_note %}<div class="alert alert-warning"><strong>งดน้ำงดอาหาร:</strong> {{ appt.fasting_note }}</div>{% endif %}
+</section>
+
+{% if bring or questions %}
+<section class="card">
+  <h2>เตรียมตัว</h2>
+  {% if bring %}<h3>สิ่งที่ต้องนำไป</h3>
+    <ul class="checklist">{% for i in bring %}{% include 'appointments/_prep.html' %}{% endfor %}</ul>{% endif %}
+  {% if questions %}<h3>คำถามถึงแพทย์</h3>
+    <ul class="checklist">{% for i in questions %}{% include 'appointments/_prep.html' %}{% endfor %}</ul>{% endif %}
+</section>
+{% endif %}
+
+{% if appt.status == 'completed' %}
+<section class="card">
+  <h2>ผลหลังพบแพทย์</h2>
+  <p>{{ appt.result_summary|default:"–"|linebreaksbr }}</p>
+  {% for f in files %}<a class="file-link" href="{% url 'core:attachment' f.id %}">📎 {{ f.get_category_display }} · {{ f.original_name }}</a>{% endfor %}
+</section>
+{% endif %}
+
+{% if patient.access.can_log %}
+<div class="actions-row">
+  {% if appt.status == 'scheduled' or appt.status == 'missed' %}
+    <a href="{% url 'appointments:complete' patient.id appt.id %}" class="btn">บันทึกผล (ไปแล้ว)</a>
+  {% endif %}
+  {% if appt.status == 'scheduled' %}
+    <a href="{% url 'appointments:edit' patient.id appt.id %}" class="btn btn-ghost">แก้ไข</a>
+    <a href="{% url 'appointments:reschedule' patient.id appt.id %}" class="btn btn-ghost">เลื่อนนัด</a>
+    <a href="{% url 'appointments:cancel' patient.id appt.id %}" class="btn btn-ghost text-danger">ยกเลิก</a>
+  {% endif %}
+  {% if appt.status == 'completed' %}
+    <a href="{% url 'appointments:create' patient.id %}" class="btn btn-ghost">+ เพิ่มนัดครั้งถัดไป</a>
+  {% endif %}
+</div>
+{% endif %}
+<p><a href="{% url 'appointments:list' patient.id %}">← กลับไปรายการนัด</a></p>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/quicklog.js' %}" defer></script>{% endblock %}

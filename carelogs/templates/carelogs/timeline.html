@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}ไทม์ไลน์{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>ไทม์ไลน์</h1>
+  <form method="get" class="inline-form">
+    <input type="date" name="date" value="{{ day|date:'Y-m-d' }}" max="{% now 'Y-m-d' %}" onchange="this.form.submit()" aria-label="เลือกวัน">
+  </form>
+</div>
+<nav class="day-nav">
+  <a href="?date={{ prev_day|date:'Y-m-d' }}">← {{ prev_day|date:"j M" }}</a>
+  <strong>{{ day|date:"l j F Y" }}</strong>
+  {% if next_day %}<a href="?date={{ next_day|date:'Y-m-d' }}">{{ next_day|date:"j M" }} →</a>{% else %}<span></span>{% endif %}
+</nav>
+<p class="muted small">ทั้งหมด {{ items|length }} รายการ · น้ำรวม {{ fluid_total }} มล.</p>
+<section class="card">
+  {% include 'carelogs/_timeline_list.html' %}
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}การ์ดฉุกเฉิน {{ patient.full_name }}{% endblock %}
+{% block content %}
+<article class="card emergency-card">
+  <header>
+    <h1>{{ patient.full_name }}</h1>
+    <p>{{ patient.age }} ปี · {{ patient.get_gender_display }} · กรุ๊ปเลือด <strong>{{ patient.get_blood_type_display }}</strong></p>
+  </header>
+  <a href="tel:1669" class="btn btn-danger btn-block btn-xl">โทร 1669 (เจ็บป่วยฉุกเฉิน)</a>
+
+  <h2>แพ้</h2>
+  <p class="big">{% if patient.allergy_status == 'has' %}{% for a in patient.allergies.all %}{{ a.get_allergy_type_display }}: <strong>{{ a.allergen }}</strong>{% if a.reaction %} – {{ a.reaction }}{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% else %}{{ patient.get_allergy_status_display }}{% endif %}</p>
+
+  <h2>โรคประจำตัว</h2>
+  <p>{% for c in patient.conditions.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</p>
+
+  <h2>อุปกรณ์</h2>
+  <p>{% for e in patient.equipment.all %}{{ e }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</p>
+
+  {% if meds %}<h2>ยาที่ใช้อยู่</h2>
+    <ul>{% for m in meds %}<li>{{ m }} – {{ m.dose_text }} {{ m.instructions }}</li>{% endfor %}</ul>{% endif %}
+
+  {% if patient.care_precautions %}<h2>ข้อควรระวัง</h2><p>{{ patient.care_precautions|linebreaksbr }}</p>{% endif %}
+
+  <h2>โรงพยาบาล</h2>
+  <p>{{ patient.hospital_name|default:"–" }}{% if patient.hn %} · HN {{ patient.hn }}{% endif %}{% if patient.insurance_scheme %} · {{ patient.get_insurance_scheme_display }}{% endif %}</p>
+
+  <h2>ติดต่อ</h2>
+  {% for c in contacts %}
+    <a class="call-row" href="tel:{{ c.phone }}"><span>{{ c.name }} ({{ c.relationship }})</span><strong>{{ c.phone }}</strong></a>
+  {% empty %}<p class="muted">ยังไม่ได้เพิ่มผู้ติดต่อฉุกเฉิน</p>{% endfor %}
+
+  <p class="no-print center"><button type="button" class="btn btn-ghost" onclick="window.print()">พิมพ์การ์ด</button></p>
+</article>
+{% endblock %}

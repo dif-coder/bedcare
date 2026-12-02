@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ appt.title }} · {{ appt.start_at|date:"j M Y H:i" }} น.</p>
+  {% if hint %}<div class="alert alert-info">{{ hint }}</div>{% endif %}
+  <form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %} novalidate>
+    {% csrf_token %}
+    {% include 'includes/form.html' %}
+    <button type="submit" class="btn btn-block {% if danger %}btn-danger{% endif %}">ยืนยัน</button>
+  </form>
+  <p class="center"><a href="{% url 'appointments:detail' patient.id appt.id %}">กลับ</a></p>
+</section>
+{% endblock %}

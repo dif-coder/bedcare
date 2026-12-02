@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}เริ่มต้นใช้งาน{% endblock %}
+{% block content %}
+<section class="card narrow center">
+  <div class="big-icon">🛏️</div>
+  <h1>สวัสดีคุณ{{ user.get_short_name }}</h1>
+  <p>เริ่มจากเพิ่มข้อมูลผู้ป่วยที่คุณดูแล กรอกแค่ชื่อ วันเกิด และเพศก็เริ่มใช้ได้แล้ว</p>
+  <a href="{% url 'patients:create' %}" class="btn btn-xl btn-block">+ เพิ่มผู้ป่วยคนแรก</a>
+  <p class="small muted">ถ้ามีคนเชิญคุณเป็นผู้ดูแลร่วม ให้เปิดลิงก์เชิญที่ได้รับ</p>
+</section>
+{% endblock %}

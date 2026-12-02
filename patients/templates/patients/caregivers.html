@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}ผู้ดูแลร่วม{% endblock %}
+{% block content %}
+<h1>ผู้ดูแลของ {{ patient.full_name }}</h1>
+
+{% if new_link %}
+  <div class="alert alert-success">
+    <p><strong>สร้างลิงก์เชิญแล้ว</strong> ใช้ได้ครั้งเดียว ส่งลิงก์นี้ให้ผู้รับเชิญ (ระบบจะแสดงลิงก์นี้ครั้งเดียวเท่านั้น)</p>
+    <div class="copy-row"><input type="text" readonly value="{{ new_link }}" data-copy-source><button type="button" class="btn btn-sm" data-copy>คัดลอก</button></div>
+  </div>
+{% endif %}
+
+<section class="card">
+  <h2>ผู้ดูแลปัจจุบัน</h2>
+  <ul class="plain list-rows">
+    {% for link in links %}
+      <li>
+        <span><strong>{{ link.user.full_name }}</strong><br><small class="muted">{{ link.get_role_display }}{% if link.relationship %} · {{ link.get_relationship_display }}{% endif %}</small></span>
+        {% if link.role != 'primary' %}
+          <form method="post" action="{% url 'patients:caregiver_remove' patient.id link.id %}" data-confirm="ถอดสิทธิ์ {{ link.user.full_name }}?">{% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-ghost">ถอดสิทธิ์</button>
+          </form>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if pending %}
+<section class="card">
+  <h2>คำเชิญที่รอตอบรับ</h2>
+  <ul class="plain list-rows">
+    {% for inv in pending %}
+      <li>
+        <span>{{ inv.invitee_email|default:"ลิงก์ (ไม่ระบุอีเมล)" }}<br><small class="muted">{{ inv.get_caregiver_role_display }} · หมดอายุ {{ inv.expires_at|date:"j M H:i" }}</small></span>
+        <form method="post" action="{% url 'patients:invitation_cancel' patient.id inv.id %}">{% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-ghost">ยกเลิก</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>เชิญผู้ดูแลร่วม</h2>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include 'includes/form.html' %}
+    <button type="submit" class="btn">สร้างลิงก์เชิญ</button>
+  </form>
+</section>
+{% endblock %}

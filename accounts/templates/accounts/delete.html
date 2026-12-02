@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}ลบบัญชี{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>ลบบัญชี</h1>
+  {% if primary_of %}
+    <div class="alert alert-warning">
+      คุณเป็นผู้ดูแลหลักของ
+      {% for link in primary_of %}<a href="{% url 'patients:detail' link.patient.id %}">{{ link.patient.full_name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+      กรุณาเก็บถาวรผู้ป่วยก่อน แล้วจึงลบบัญชี
+    </div>
+  {% else %}
+    <p>เมื่อลบบัญชี คุณจะเข้าสู่ระบบไม่ได้อีก และจะถูกถอดออกจากการดูแลผู้ป่วยทุกคน</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% include 'includes/form.html' %}
+      <button type="submit" class="btn btn-danger btn-block">ยืนยันลบบัญชี</button>
+    </form>
+  {% endif %}
+  <p class="center"><a href="{% url 'accounts:profile' %}">กลับ</a></p>
+</section>
+{% endblock %}

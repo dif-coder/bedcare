@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}คำเชิญร่วมดูแล{% endblock %}
+{% block content %}
+<section class="card narrow center">
+  {% if problem %}
+    <h1>ใช้ลิงก์นี้ไม่ได้</h1>
+    <p>{{ problem }}</p>
+    <a href="{% url 'home' %}">กลับหน้าแรก</a>
+  {% else %}
+    <h1>คำเชิญร่วมดูแล</h1>
+    <p>คุณ{{ inv.invited_by.full_name }} เชิญคุณร่วมดูแล <strong>{{ inv.patient.full_name }}</strong><br>
+       สิทธิ์: {{ inv.get_caregiver_role_display }}</p>
+    {% if need_login %}
+      <p>เข้าสู่ระบบหรือสมัครสมาชิกก่อน แล้วกลับมาที่ลิงก์นี้อีกครั้ง</p>
+      <a class="btn" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">เข้าสู่ระบบ</a>
+      <a class="btn btn-ghost" href="{% url 'accounts:register' %}">สมัครสมาชิก</a>
+    {% else %}
+      <form method="post" class="left" novalidate>{% csrf_token %}
+        {% include 'includes/form.html' %}
+        <button type="submit" class="btn btn-block">ตอบรับคำเชิญ</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

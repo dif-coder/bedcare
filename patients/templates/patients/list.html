@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}ผู้ป่วยของฉัน{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>ผู้ป่วยของฉัน</h1>
+  <a href="{% url 'patients:create' %}" class="btn">+ เพิ่มผู้ป่วย</a>
+</div>
+{% if links %}
+  <div class="grid">
+    {% for link in links %}{% with p=link.patient %}
+      <a class="card patient-card" href="{% url 'carelogs:dashboard' p.id %}">
+        {% if p.photo %}<img src="{% url 'patients:photo' p.id %}" alt="">{% else %}<span class="avatar avatar-lg">{{ p.full_name|slice:":1" }}</span>{% endif %}
+        <span>
+          <strong>{{ p.full_name }}</strong>
+          <small class="muted">{{ p.age }} ปี · {{ p.get_gender_display }}</small>
+          <span class="chip">{{ link.get_role_display }}</span>
+        </span>
+      </a>
+    {% endwith %}{% endfor %}
+  </div>
+{% else %}
+  <div class="card center">
+    <p>ยังไม่มีผู้ป่วยในความดูแล</p>
+    <a href="{% url 'patients:create' %}" class="btn">เพิ่มผู้ป่วยคนแรก</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}ผู้ช่วยดูแลผู้ป่วยติดเตียง{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>ดูแลผู้ป่วยติดเตียง<br>ให้ทุกคนในบ้านเห็นข้อมูลเดียวกัน</h1>
+  <p>บันทึกพลิกตัว น้ำ อาหาร ขับถ่าย นัดหมอ และส่งต่อข้อมูลระหว่างผู้ดูแล ด้วยปุ่มใหญ่ที่ใช้ง่ายบนมือถือ</p>
+  <div class="actions-row center">
+    <a href="{% url 'accounts:register' %}" class="btn btn-xl">เริ่มใช้งานฟรี</a>
+    <a href="{% url 'accounts:login' %}" class="btn btn-xl btn-ghost">เข้าสู่ระบบ</a>
+  </div>
+</section>
+<div class="grid features">
+  <section class="card"><h2>⏱ เตือนพลิกตัว</h2><p>นับถอยหลังทุก 2 ชม. เปลี่ยนสีเขียว เหลือง แดง พร้อมแนะนำท่าถัดไป</p></section>
+  <section class="card"><h2>💧 บันทึกในคลิกเดียว</h2><p>กด +200 มล. ได้ทันที เห็นน้ำสะสมทั้งวันเทียบกับเป้าหมาย</p></section>
+  <section class="card"><h2>📅 นัดหมอไม่พลาด</h2><p>เตือนล่วงหน้า 1 วันและ 2 ชม. พร้อมรายการของที่ต้องเตรียม</p></section>
+  <section class="card"><h2>👨‍👩‍👧 ดูแลร่วมกัน</h2><p>เชิญลูกหลานหรือผู้ดูแลที่จ้างมา เลือกสิทธิ์ได้ว่าบันทึกได้หรือดูอย่างเดียว</p></section>
+</div>
+<p class="small muted center">BedCare ช่วยจดบันทึกและเตือน ไม่ใช่การวินิจฉัยโรค หากมีอาการผิดปกติควรปรึกษาแพทย์</p>
+{% endblock %}

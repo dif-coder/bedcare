@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}ตั้งค่าการเตือน{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>ตั้งค่าการเตือน</h1>
+  <p class="muted">ปรับตามคำแนะนำของแพทย์หรือพยาบาลที่ดูแล</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include 'includes/form.html' %}
+    <button type="submit" class="btn btn-block">บันทึก</button>
+  </form>
+</section>
+{% endblock %}

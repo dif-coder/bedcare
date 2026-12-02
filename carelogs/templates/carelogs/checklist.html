@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}เช็กลิสต์{% endblock %}
+{% block content %}
+<h1>เช็กลิสต์ {{ today|date:"j F" }}</h1>
+<section class="card">
+  <ul class="checklist">
+    {% for item in items %}
+      <li>
+        <form method="post" action="{% url 'carelogs:checklist_toggle' patient.id item.id %}" data-checklist-toggle>
+          {% csrf_token %}
+          <button type="submit" class="check-btn {% if item.done_at %}done{% endif %}" {% if not patient.access.can_log %}disabled{% endif %}>
+            <span class="box" aria-hidden="true"></span>
+            <span class="title">{{ item.template.title }}</span>
+            <small class="who" data-who>{% if item.done_at %}{{ item.done_by.get_short_name }} {{ item.done_at|time:"H:i" }}{% endif %}</small>
+          </button>
+        </form>
+        {% if patient.access.can_log %}
+          <form method="post" action="{% url 'carelogs:checklist_template_remove' patient.id item.template.id %}" data-confirm="นำงานนี้ออกจากงานประจำ?">
+            {% csrf_token %}<button type="submit" class="icon-btn" aria-label="นำออก">✕</button>
+          </form>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="muted">ยังไม่มีงานประจำ เพิ่มด้านล่างได้เลย</li>
+    {% endfor %}
+  </ul>
+</section>
+{% if patient.access.can_log %}
+<section class="card">
+  <form method="post" class="inline-add" novalidate>{% csrf_token %}
+    {% include 'includes/form.html' %}
+    <button type="submit" class="btn">เพิ่ม</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/quicklog.js' %}" defer></script>{% endblock %}

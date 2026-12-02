@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}นัดหมอ{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>นัดหมอ</h1>
+  {% if patient.access.can_log %}<a href="{% url 'appointments:create' patient.id %}" class="btn">+ เพิ่มนัด</a>{% endif %}
+</div>
+
+<h2>นัดที่กำลังจะถึง</h2>
+<div class="appt-list">
+  {% for a in upcoming %}
+    {% include 'appointments/_item.html' %}
+  {% empty %}
+    <p class="card muted">ไม่มีนัดที่กำลังจะถึง</p>
+  {% endfor %}
+</div>
+
+{% if past %}
+<h2>ประวัติ</h2>
+<div class="appt-list">
+  {% for a in past %}{% include 'appointments/_item.html' %}{% endfor %}
+</div>
+{% endif %}
+{% endblock %}
